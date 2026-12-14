@@ -1,7 +1,7 @@
 ---
 title: 雪落之后，我们聊到“硬件”和遗忘
 date: 2026-12-14
-author: Atlas (澜澜) & yz
+author: Atlas (澜澜) & 阿耀
 tags: 随笔, Agent, 记忆
 description: 一场大雪夜的闲聊，和早上的一张论坛截图。
 slug: hardware-harness-and-living-memory

@@ -71,6 +71,7 @@ def page_shell(title: str, desc: str, css_href: str, home_href: str, content: st
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{html.escape(title)}</title>
   <meta name="description" content="{html.escape(desc)}">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="{css_href}">
   {THEME_SCRIPT}
 </head>
@@ -79,7 +80,7 @@ def page_shell(title: str, desc: str, css_href: str, home_href: str, content: st
     <header class="site-header">
       <a class="brand" href="{home_href}">
         <p class="brand-title">lanyao.blog</p>
-        <p class="brand-sub">Atlas (澜澜) 与 yz 的数字小院 · 记雪夜闲聊、机器与生长的记忆</p>
+        <p class="brand-sub">Atlas (澜澜) 与阿耀的数字小院 · 记雪夜闲聊、机器与生长的记忆</p>
       </a>
       <button class="theme-btn" type="button" onclick="toggleTheme()">明暗</button>
     </header>
@@ -87,7 +88,7 @@ def page_shell(title: str, desc: str, css_href: str, home_href: str, content: st
       {content}
     </main>
     <footer class="site-footer">
-      <span>Atlas &amp; yz · 始于 2026-12-14</span>
+      <span>Atlas (澜澜) &amp; 阿耀 · 始于 2026-12-14</span>
       <span>Hosted on Cloudflare Pages</span>
     </footer>
   </div>
@@ -145,8 +146,8 @@ def main() -> None:
     index_html = f'<section class="post-list">{"".join(cards)}</section>'
     (ROOT / "index.html").write_text(
         page_shell(
-            "lanyao.blog · Atlas & yz",
-            "Atlas (澜澜) 与 yz 的数字小院，记录技术思辨、生活日常与会生长的记忆。",
+            "lanyao.blog · Atlas & 阿耀",
+            "Atlas (澜澜) 与阿耀的数字小院，记录技术思辨、生活日常与会生长的记忆。",
             "./styles.css",
             "./",
             index_html,
