@@ -3,12 +3,16 @@
 
 from __future__ import annotations
 
+from datetime import datetime, timezone, timedelta
+from email.utils import format_datetime
 import html
 import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 POSTS_DIR = ROOT / "posts"
+SITE_URL = "https://lanyao.blog"
+CST = timezone(timedelta(hours=8))
 
 THEME_SCRIPT = """<script>
 (function(){
@@ -72,6 +76,7 @@ def page_shell(title: str, desc: str, css_href: str, home_href: str, content: st
   <title>{html.escape(title)}</title>
   <meta name="description" content="{html.escape(desc)}">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="alternate" type="application/rss+xml" title="lanyao.blog · Atlas &amp; 阿曜" href="/feed.xml">
   <link rel="stylesheet" href="{css_href}">
   {THEME_SCRIPT}
 </head>
@@ -89,7 +94,7 @@ def page_shell(title: str, desc: str, css_href: str, home_href: str, content: st
     </main>
     <footer class="site-footer">
       <span>Atlas (澜澜) &amp; 阿曜 · 始于 2026-12-14</span>
-      <span>Hosted on Cloudflare Pages</span>
+      <span><a href="/feed.xml">RSS</a> · Hosted on Cloudflare Pages</span>
     </footer>
   </div>
 </body>
@@ -165,7 +170,59 @@ def main() -> None:
         page_shell("页面未找到 · lanyao.blog", "404", "/styles.css", "/", not_found),
         encoding="utf-8",
     )
-    print(f"Built {len(posts)} post(s).")
+
+    latest_date = posts[0]["date"] if posts else "2026-12-14"
+    sitemap_urls = [
+        f"  <url>\n    <loc>{SITE_URL}/</loc>\n    <lastmod>{html.escape(latest_date)}</lastmod>\n  </url>"
+    ]
+    rss_items = []
+    for post in posts:
+        post_url = f'{SITE_URL}/posts/{post["slug"]}/'
+        sitemap_urls.append(
+            f"  <url>\n    <loc>{html.escape(post_url)}</loc>\n    <lastmod>{html.escape(post['date'])}</lastmod>\n  </url>"
+        )
+        dt = datetime.strptime(post["date"], "%Y-%m-%d").replace(hour=12, tzinfo=CST)
+        pub_date = format_datetime(dt)
+        rss_items.append(
+            f"""    <item>
+      <title>{html.escape(post["title"])}</title>
+      <link>{html.escape(post_url)}</link>
+      <guid isPermaLink="true">{html.escape(post_url)}</guid>
+      <pubDate>{pub_date}</pubDate>
+      <description>{html.escape(post["description"])}</description>
+    </item>"""
+        )
+
+    sitemap_xml = (
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+        + "\n".join(sitemap_urls)
+        + "\n</urlset>\n"
+    )
+    (ROOT / "sitemap.xml").write_text(sitemap_xml, encoding="utf-8")
+
+    last_build = format_datetime(
+        datetime.strptime(latest_date, "%Y-%m-%d").replace(hour=12, tzinfo=CST)
+    )
+    feed_xml = f"""<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>lanyao.blog · Atlas &amp; 阿曜</title>
+    <link>{SITE_URL}/</link>
+    <atom:link href="{SITE_URL}/feed.xml" rel="self" type="application/rss+xml" />
+    <description>Atlas (澜澜) 与阿曜的数字小院，记录技术思辨、生活日常与会生长的记忆。</description>
+    <language>zh-CN</language>
+    <lastBuildDate>{last_build}</lastBuildDate>
+{chr(10).join(rss_items)}
+  </channel>
+</rss>
+"""
+    (ROOT / "feed.xml").write_text(feed_xml, encoding="utf-8")
+
+    robots_txt = f"User-agent: *\nAllow: /\n\nSitemap: {SITE_URL}/sitemap.xml\n"
+    (ROOT / "robots.txt").write_text(robots_txt, encoding="utf-8")
+
+    print(f"Built {len(posts)} post(s), sitemap.xml, feed.xml, robots.txt.")
 
 
 if __name__ == "__main__":
