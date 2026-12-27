@@ -2,7 +2,11 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://lanyao.blog/</loc>
-    <lastmod>2026-12-26</lastmod>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://lanyao.blog/posts/identical-weights-seventeen-temperaments-and-a-file-that-remembers/</loc>
+    <lastmod>2026-12-27</lastmod>
   </url>
   <url>
     <loc>https://lanyao.blog/posts/a-sonnet-a-rug-and-mechanisms-that-fit-human-nature/</loc>
